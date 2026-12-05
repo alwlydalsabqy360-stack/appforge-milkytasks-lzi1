@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مهامي اليومية — Milky Tasks</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --cream: #F3EDE3;
+      --border: #E5DDD0;
+      --primary: #5C4D42;
+      --primary-deep: #3E332B;
+      --muted: #8C7A6B;
+      --soft-pill: #EAE1D5;
+      --high: #B85D43;
+      --high-bg: #F9E6E0;
+      --medium: #C48F4B;
+      --low: #6B8A73;
+      --hero-bg: #55493E;
+      --hero-pill: #6D6054;
+      --hero-high-pill: #6D4C41;
+    }
+    body.dark {
+      --bg: #1D1A17;
+      --surface: #28231F;
+      --cream: #322C27;
+      --border: #423A33;
+      --primary: #E6DDD0;
+      --primary-deep: #FAF7F2;
+      --muted: #A8998B;
+      --soft-pill: #3E352E;
+      --hero-bg: #322C27;
+      --hero-pill: #453C35;
+      --hero-high-pill: #573B33;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--primary-deep);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .page { display: none; padding: 18px 18px 24px; max-width: 520px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* Top Header */
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .title-block h1 {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--primary-deep);
+      letter-spacing: -0.3px;
+    }
+    .title-block p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .theme-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cream);
+      color: var(--primary-deep);
+      font-size: 19px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hero Progress Summary Card */
+    .hero-card {
+      background: var(--hero-bg);
+      border-radius: 24px;
+      padding: 20px;
+      color: #FAF7F2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(62, 51, 43, 0.12);
+    }
+    .hero-info .sub { font-size: 13px; color: #D9CFC3; margin-bottom: 4px; }
+    .hero-info .main-count { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hero-badge {
+      background: var(--hero-pill);
+      color: #FAF7F2;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .hero-badge.high { background: var(--hero-high-pill); color: #F9D7CC; }
+    .ring-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 7px solid rgba(250, 247, 242, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      position: relative;
+    }
+
+    /* Search Bar */
+    .search-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: var(--primary-deep);
+      font-family: inherit;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    /* Filter Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary-deep);
+      padding: 7px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.cat { background: var(--cream); }
+    .chip.active {
+      background: #4E4237;
+      color: #FAF7F2;
+      border-color: #4E4237;
+    }
+
+    /* Task Cards */
+    .task-list { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      transition: transform 0.15s ease;
+    }
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--high);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .check-btn.medium { border-color: var(--medium); }
+    .check-btn.done {
+      background: var(--low);
+      border-color: var(--low);
+    }
+    .task-body { flex: 1; }
+    .task-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-bottom: 5px;
+    }
+    .task-title.done { text-decoration: line-through; opacity: 0.6; }
+    .task-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .pin-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .task-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: var(--cream);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag.high {
+      background: var(--high-bg);
+      color: var(--high);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: 84px;
+      left: 20px;
+      background: #55493E;
+      color: #FAF7F2;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(62, 51, 43, 0.25);
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    /* Focus Timer Tab */
+    .timer-circle-outer {
+      width: 256px;
+      height: 256px;
+      margin: 26px auto;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(62, 51, 43, 0.05);
+    }
+    .timer-circle-inner {
+      width: 222px;
+      height: 222px;
+      border-radius: 50%;
+      border: 11px solid #55493E;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-digits {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--primary-deep);
+      letter-spacing: 1px;
+    }
+    .timer-mode-lbl {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .timer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn-primary {
+      background: #55493E;
+      color: #FAF7F2;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary-deep);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .select-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--primary-deep);
+      margin-top: 8px;
+    }
+
+    /* Stats Tab */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .stat-icon { font-size: 20px; color: var(--primary); margin-bottom: 10px; }
+    .stat-num { font-size: 26px; font-weight: 800; color: var(--primary-deep); }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .dist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 10px;
+    }
+    .dist-row { margin-bottom: 14px; }
+    .dist-row:last-child { margin-bottom: 0; }
+    .dist-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .dist-bar-bg {
+      height: 8px;
+      background: var(--cream);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dist-bar-fill {
+      height: 100%;
+      background: #D9CBB8;
+      border-radius: 999px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 30;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-pill {
+      padding: 5px 20px;
+      border-radius: 999px;
+      font-size: 17px;
+    }
+    .nav-item.active { color: var(--primary-deep); font-weight: 700; }
+    .nav-item.active .nav-pill { background: var(--soft-pill); color: var(--primary-deep); }
+
+    /* Add Task Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--bg);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-sheet input, .modal-sheet textarea {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--primary-deep);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: المهام -->
+  <div id="page-tasks" class="page active">
+    <div class="top-row">
+      <div class="title-block">
+        <h1>مهامي اليومية</h1>
+        <p>نظم يومك بهدوء وتركيز</p>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="تبديل المظهر">🌙</button>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-info">
+        <div class="sub">إنجازك اليومي</div>
+        <div class="main-count" id="hero-summary-text">0 من 2 مهام منجزة</div>
+        <div class="hero-badges">
+          <span class="hero-badge" id="badge-remaining">المتبقية: 2</span>
+          <span class="hero-badge high" id="badge-high">أولوية عالية: 1</span>
+        </div>
+      </div>
+      <div class="ring-wrap" id="hero-percent">0%</div>
+    </div>
+
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="search-input" placeholder="ابحث عن مهمة..." oninput="renderTasks()" />
+    </div>
+
+    <div class="chips-row" id="status-chips">
+      <button class="chip active" onclick="setStatusFilter('all', this)">✓ الكل</button>
+      <button class="chip" onclick="setStatusFilter('today', this)">اليوم</button>
+      <button class="chip" onclick="setStatusFilter('pending', this)">قيد التنفيذ</button>
+      <button class="chip" onclick="setStatusFilter('done', this)">المكتملة</button>
+    </div>
+
+    <div class="chips-row" id="cat-chips">
+      <button class="chip cat" onclick="toggleCatFilter('العمل', this)">💼 العمل</button>
+      <button class="chip cat" onclick="toggleCatFilter('شخصي', this)">👤 شخصي</button>
+      <button class="chip cat" onclick="toggleCatFilter('تعلّم', this)">📖 تعلّم</button>
+      <button class="chip cat" onclick="toggleCatFilter('صحة', this)">🤍 صحة</button>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+
+    <button class="fab" onclick="openModal()">
+      <span>＋</span>
+      <span>مهمة جديدة</span>
+    </button>
+  </div>
+
+  <!-- PAGE 2: التركيز -->
+  <div id="page-focus" class="page">
+    <div class="top-row">
+      <div class="title-block">
+        <h1>مؤقت التركيز</h1>
+        <p id="focus-sessions-lbl">جلسات منجزة اليوم: 0</p>
+      </div>
+      <button class="theme-btn" id="sound-toggle-btn" onclick="toggleSound()" title="تنبيهات الصوت">🔔</button>
+    </div>
+
+    <div class="chips-row" style="justify-content:center; margin-top:8px;">
+      <button class="chip active" id="mode-focus" onclick="setFocusMode(25, 'تركيز عميق', this)">✓ تركيز عميق</button>
+      <button class="chip" id="mode-short" onclick="setFocusMode(5, 'استراحة قصيرة', this)">استراحة قصيرة</button>
+      <button class="chip" id="mode-long" onclick="setFocusMode(15, 'استراحة طويلة', this)">استراحة طويلة</button>
+    </div>
+
+    <div class="timer-circle-outer">
+      <div class="timer-circle-inner">
+        <div class="timer-digits" id="timer-digits">25:00</div>
+        <div class="timer-mode-lbl" id="timer-mode-lbl">تركيز عميق</div>
+      </div>
+    </div>
+
+    <div class="timer-actions">
+      <button class="btn-primary" id="timer-toggle-btn" onclick="toggleTimer()">▶ ابدأ الآن</button>
+      <button class="btn-outline" onclick="resetTimer()">↻ إعادة</button>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div style="font-weight:700; font-size:15px; margin-bottom:4px;">اربط الجلسة بمهمة</div>
+      <select class="select-card" id="focus-task-select">
+        <option value="">اختر مهمة للتركيز عليها</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- PAGE 3: الإحصائيات -->
+  <div id="page-stats" class="page">
+    <div class="top-row">
+      <div class="title-block">
+        <h1>الإحصائيات والإنجاز</h1>
+        <p>نظرة شاملة على أدائك وتوزيع مهامك</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">❖</div>
+        <div class="stat-num" id="st-total">2</div>
+        <div class="stat-lbl">إجمالي المهام</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div class="stat-num" id="st-done">0</div>
+        <div class="stat-lbl">المهام المنجزة</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-num" id="st-pending">2</div>
+        <div class="stat-lbl">قيد التنفيذ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱</div>
+        <div class="stat-num" id="st-sessions">0</div>
+        <div class="stat-lbl">جلسات التركيز</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:17px; font-weight:800;">توزيع المهام حسب التصنيف</h3>
+    <div class="dist-card" id="dist-container"></div>
+  </div>
+
+  <!-- MODAL: إضافة مهمة -->
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal-sheet">
+      <h3 style="font-size:18px; font-weight:800;">إضافة مهمة جديدة</h3>
+      <input type="text" id="new-task-title" placeholder="عنوان المهمة..." />
+      <textarea id="new-task-desc" rows="2" placeholder="وصف المهمة (اختياري)... "></textarea>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn-primary" style="flex:1;" onclick="addNewTask()">حفظ المهمة</button>
+        <button class="btn-outline" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('tasks', this)">
+      <span class="nav-pill">☑</span>
+      <span>المهام</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('focus', this)">
+      <span class="nav-pill">⏱</span>
+      <span>التركيز</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('stats', this)">
+      <span class="nav-pill">📈</span>
+      <span>الإحصائيات</span>
+    </button>
+  </nav>
+
+  <script>
+    let tasks = [
+      {
+        id: '1',
+        title: 'مراجعة خطة المشروع الأسبوعية',
+        desc: 'تحديد الأولويات وتوزيع المهام على الفريق قبل اجتماع الظهيرة.',
+        category: 'العمل',
+        priority: 'أولوية عالية',
+        isHigh: true,
+        due: 'اليوم',
+        subtasks: '1/3',
+        done: false
+      },
+      {
+        id: '2',
+        title: 'جلسة قراءة وتعلّم لمدة 30 دقيقة',
+        desc: 'قراءة فصل جديد وتلخيص الأفكار الأساسية.',
+        category: 'تعلّم',
+        priority: 'متوسطة',
+        isHigh: false,
+        due: 'اليوم',
+        subtasks: '',
+        done: false
+      }
+    ];
+    let statusFilter = 'all';
+    let catFilter = null;
+    let focusSessions = 0;
+    let timerSeconds = 25 * 60;
+    let timerMaxMinutes = 25;
+    let timerRunning = false;
+    let timerInterval = null;
+    let soundEnabled = true;
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔔' : '🔕';
+    }
+
+    function playNotification() {
+      if (!soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.5);
+        if (navigator.vibrate) navigator.vibrate(200);
+      } catch (e) {}
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateStats();
+    }
+
+    function setStatusFilter(f, btn) {
+      statusFilter = f;
+      document.querySelectorAll('#status-chips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderTasks();
+    }
+
+    function toggleCatFilter(cat, btn) {
+      if (catFilter === cat) {
+        catFilter = null;
+        btn.classList.remove('active');
+      } else {
+        catFilter = cat;
+        document.querySelectorAll('#cat-chips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        renderTasks();
+      }
+    }
+
+    function renderTasks() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('task-list');
+      const filtered = tasks.filter(t => {
+        if (catFilter && t.category !== catFilter) return false;
+        if (statusFilter === 'pending' && t.done) return false;
+        if (statusFilter === 'done' && !t.done) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !t.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="task-card">
+          <div class="task-top">
+            <button class="check-btn ${t.isHigh ? '' : 'medium'} ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">
+              ${t.done ? '✓' : ''}
+            </button>
+            <div class="task-body">
+              <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
+              <div class="task-desc">${t.desc}</div>
+              <div class="task-tags">
+                <span class="tag">💼 ${t.category}</span>
+                <span class="tag ${t.isHigh ? 'high' : ''}">● ${t.priority}</span>
+                <span class="tag">📅 ${t.due}</span>
+                ${t.subtasks ? `<span class="tag">${t.subtasks} ☰</span>` : ''}
+              </div>
+            </div>
+            <button class="pin-btn">📌</button>
+          </div>
+        </div>
+      `).join('');
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pending = total - done;
+      const highPending = tasks.filter(t => !t.done && t.isHigh).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('hero-summary-text').textContent = `${done} من ${total} مهام منجزة`;
+      document.getElementById('badge-remaining').textContent = `المتبقية: ${pending}`;
+      document.getElementById('badge-high').textContent = `أولوية عالية: ${highPending}`;
+      document.getElementById('hero-percent').textContent = `${pct}%`;
+
+      document.getElementById('st-total').textContent = total;
+      document.getElementById('st-done').textContent = done;
+      document.getElementById('st-pending').textContent = pending;
+      document.getElementById('st-sessions').textContent = focusSessions;
+
+      const selectEl = document.getElementById('focus-task-select');
+      selectEl.innerHTML = '<option value="">اختر مهمة للتركيز عليها</option>' +
+        tasks.filter(t => !t.done).map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+
+      const cats = [
+        { name: 'العمل', icon: '💼' },
+        { name: 'شخصي', icon: '👤' },
+        { name: 'تعلّم', icon: '📖' },
+        { name: 'صحة', icon: '🤍' }
+      ];
+      document.getElementById('dist-container').innerHTML = cats.map(c => {
+        const cTasks = tasks.filter(t => t.category === c.name);
+        const cDone = cTasks.filter(t => t.done).length;
+        const cTotal = cTasks.length;
+        const widthPct = total === 0 ? 0 : Math.round((cTotal / total) * 100);
+        return `
+          <div class="dist-row">
+            <div class="dist-head">
+              <span>${c.icon} ${c.name}</span>
+              <span style="color:var(--muted);">${cDone} / ${cTotal}</span>
+            </div>
+            <div class="dist-bar-bg">
+              <div class="dist-bar-fill" style="width:${widthPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openModal() {
+      document.getElementById('task-modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('task-modal').classList.remove('open');
+    }
+    function addNewTask() {
+      const titleEl = document.getElementById('new-task-title');
+      const descEl = document.getElementById('new-task-desc');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: String(Date.now()),
+        title,
+        desc: descEl.value.trim() || 'مهمة يومية مضافة',
+        category: 'العمل',
+        priority: 'أولوية عالية',
+        isHigh: true,
+        due: 'اليوم',
+        subtasks: '',
+        done: false
+      });
+      titleEl.value = '';
+      descEl.value = '';
+      closeModal();
+      renderTasks();
+    }
+
+    function setFocusMode(mins, label, btn) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerMaxMinutes = mins;
+      timerSeconds = mins * 60;
+      document.getElementById('timer-mode-lbl').textContent = label;
+      document.getElementById('timer-toggle-btn').textContent = '▶ ابدأ الآن';
+      document.querySelectorAll('#page-focus .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-digits').textContent = `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = '▶ استئناف';
+      } else {
+        timerRunning = true;
+        btn.textContent = '⏸ إيقاف مؤقت';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            focusSessions++;
+            playNotification();
+            document.getElementById('focus-sessions-lbl').textContent = `جلسات منجزة اليوم: ${focusSessions}`;
+            btn.textContent = '▶ ابدأ الآن';
+            timerSeconds = timerMaxMinutes * 60;
+            updateTimerDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = timerMaxMinutes * 60;
+      document.getElementById('timer-toggle-btn').textContent = '▶ ابدأ الآن';
+      updateTimerDisplay();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
